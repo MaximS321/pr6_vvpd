@@ -70,7 +70,7 @@ def task_10_func(arr):
 
     product = 1
     for x in below_elements:
-        product *= x
+        product *= int(x)
 
     print(f"Элементы ниже главной диагонали: {below_elements}")
     print(f"Произведение элементов ниже главной диагонали: {product}")
@@ -171,6 +171,7 @@ def main():
             r, c = input_size()
             if r is not None and c is not None:
                 rows, cols = r, c
+                arr = None
                 print(f"Размер успешно установлен: {rows}x{cols}")
         elif choice == '2':
             if rows is None or cols is None:
