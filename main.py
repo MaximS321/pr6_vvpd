@@ -1,5 +1,4 @@
 
-import random
 import numpy as np
 
 def input_size():
@@ -63,8 +62,7 @@ def view_array(arr):
 def task_10_func(arr):
     """Задание 1 (Функция №10): Вычислить произведение элементов ниже главной диагонали"""
     print("\n--- Выполнение функции №10 ---")
-    rows, cols = arr.shape
-    below_elements = [arr[i, j] for i in range(rows) for j in range(cols) if i > j]
+    below_elements = arr[np.tril_indices_from(arr, k=-1)]
 
     if not below_elements:
         print("Элементов ниже главной диагонали нет (матрица слишком мала).")
@@ -72,7 +70,7 @@ def task_10_func(arr):
 
     product = 1
     for x in below_elements:
-        product *= x
+        product *= int(x)
 
     print(f"Элементы ниже главной диагонали: {below_elements}")
     print(f"Произведение элементов ниже главной диагонали: {product}")
@@ -80,10 +78,7 @@ def task_10_func(arr):
 def task_16_func(arr):
     """Задание 2 (Функция №16): Вывести номера строк, в которых есть хотя бы один элемент, равный 10"""
     print("\n--- Выполнение функции №16 ---")
-    found_rows = []
-    for i, row in enumerate(arr):
-        if 10 in row:
-            found_rows.append(i)
+    found_rows = np.where(np.any(arr == 10, axis=1))[0].tolist()
 
     if found_rows:
         print(f"Номера строк (индексы с 0), содержащих число 10: {found_rows}")
@@ -106,7 +101,7 @@ def task_18_func(arr):
 def task_20_func(arr):
     """Задание 4 (Функция №20): Найти строку с наибольшей суммой элементов"""
     print("\n--- Выполнение функции №20 ---")
-    row_sums = [np.sum(row) for row in arr]
+    row_sums = arr.sum(axis=1)
     max_sum_idx = int(np.argmax(row_sums))
 
     print(f"Суммы строк: {row_sums}")
@@ -117,15 +112,10 @@ def task_20_func(arr):
 def task_26_func(arr):
     """Задание 5 (Функция №26): Минимальный элемент среди максимальных элементов строк"""
     print("\n--- Выполнение функции №26 ---")
-    max_in_rows = [np.max(row) for row in arr]
-    min_of_max = min(max_in_rows)
-
+    max_in_rows = arr.max(axis=1)
+    min_of_max = max_in_rows.min()
     # Находим точные координаты элемента
-    coords = []
-    for i, row in enumerate(arr):
-        for j, val in enumerate(row):
-            if val == min_of_max:
-                coords.append((i, j))
+    coords = [tuple(map(int, c)) for c in np.argwhere(arr == min_of_max)]
 
     print(f"Максимальные элементы по строкам: {max_in_rows}")
     print(f"Минимальный среди них: {min_of_max}")
@@ -139,11 +129,11 @@ def execute_functions(arr):
 
     while True:
         print("\n--- Меню выполнения функций (Вариант 4) ---")
-        print("a. 1. Произведение ниже главной диагонали)")
-        print("b. 2. Строки с числом 10)")
-        print("c. 3. Поменять местами 1-ю и последнюю строку)")
-        print("d. 4. Строка с наибольшей суммой)")
-        print("e. 5. Мин. среди макс. элементов строк)")
+        print("a. 1. Произведение ниже главной диагонали")
+        print("b. 2. Строки с числом 10")
+        print("c. 3. Поменять местами 1-ю и последнюю строку")
+        print("d. 4. Строка с наибольшей суммой")
+        print("e. 5. Мин. среди макс. элементов строк")
         print("f. Назад в главное меню")
 
         sub_choice = input("Выберите пункт функции (a-f): ").strip().lower()
@@ -181,6 +171,7 @@ def main():
             r, c = input_size()
             if r is not None and c is not None:
                 rows, cols = r, c
+                arr = None
                 print(f"Размер успешно установлен: {rows}x{cols}")
         elif choice == '2':
             if rows is None or cols is None:
